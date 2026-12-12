@@ -412,6 +412,9 @@ Bun.serve({
             send "${msg}" to targetBuddy
           end tell
         `
+        if (process.platform !== 'darwin') {
+          return Response.json({ ok: false, error: 'iMessage is only available on macOS' }, { status: 501 })
+        }
         const proc = Bun.spawn(['osascript', '-e', script], { stderr: 'pipe', stdout: 'pipe' })
         const exitCode = await proc.exited
         if (exitCode === 0) {
@@ -531,4 +534,14 @@ log(`   Dashboard:  http://localhost:${PORT}`)
 log(`   Enter token in iOS app → Settings → Channel Token`)
 
 // Auto-open dashboard in default browser
-Bun.spawn(['open', `http://localhost:${PORT}`], { stdout: 'ignore', stderr: 'ignore' })
+const dashboardURL = `http://localhost:${PORT}`
+const opener = process.platform === 'darwin'
+  ? ['open', dashboardURL]
+  : process.platform === 'win32'
+    ? ['cmd', '/c', 'start', '', dashboardURL]
+    : ['xdg-open', dashboardURL]
+try {
+  Bun.spawn(opener, { stdout: 'ignore', stderr: 'ignore' })
+} catch (e) {
+  log(`   Could not open dashboard automatically: ${e}`)
+}

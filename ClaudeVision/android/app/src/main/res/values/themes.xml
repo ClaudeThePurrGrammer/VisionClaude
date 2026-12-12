@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VisionClaude" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/vc_clay</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:windowBackground">@color/vc_bg</item>
+        <item name="android:statusBarColor">@color/vc_bg</item>
+        <item name="android:navigationBarColor">@color/vc_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">@color/vc_text</item>
+    </style>
+
+    <style name="VC" />
+
+    <style name="VC.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/vc_clay</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="VC.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/vc_border</item>
+        <item name="android:textColor">@color/vc_text</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="VC.Input">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/vc_text</item>
+        <item name="android:textColorHint">@color/vc_muted</item>
+    </style>
+
+    <style name="VC.Label">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/vc_muted</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+</resources>

@@ -1,1 +1,48 @@
-https://github.com/ClaudeThePurrGrammer/VisionClaude/actions
+
+name: Build iOS IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seleziona l'Xcode 26 piu recente
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+      - name: Inserisci i valori Meta (solo se presenti)
+        working-directory: ClaudeVision/ios
+        env:
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          META_CLIENT_TOKEN: ${{ secrets.META_CLIENT_TOKEN }}
+        run: |
+          P=ClaudeVision/Info.plist
+          if [ -n "$META_APP_ID" ]; then
+            /usr/libexec/PlistBuddy -c "Set :MWDAT:MetaAppID $META_APP_ID" "$P"
+            /usr/libexec/PlistBuddy -c "Set :MWDAT:ClientToken $META_CLIENT_TOKEN" "$P"
+          fi
+      - name: Genera il progetto Xcode
+        working-directory: ClaudeVision/ios
+        run: xcodegen generate
+      - name: Compila senza firma
+        working-directory: ClaudeVision/ios
+        run: |
+          xcodebuild -project ClaudeVision.xcodeproj -scheme ClaudeVision \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            PRODUCT_BUNDLE_IDENTIFIER="${{ vars.BUNDLE_ID }}" \
+            DEVELOPMENT_TEAM="${{ vars.TEAM_ID }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Impacchetta IPA
+        run: |
+          mkdir Payload
+          cp -R ClaudeVision/ios/build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qr ClaudeVision.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeVision-ipa
+          path: ClaudeVision.ipa
+          retention-days: 1
